@@ -1,4 +1,6 @@
 #include "Presets.h"
+#include <algorithm>
+#include <string>
 
 // Rychly prehled hodnot vyberu:
 //  reverbType: 0 Plate, 1 Room, 2 Chamber, 3 Hall, 4 Spring, 5 Prism (vlastni zvuk DeVerbu)
@@ -18,9 +20,25 @@ const std::vector<const char*>& presetCategories()
     return c;
 }
 
+static std::vector<FactoryPreset> sortedByCategory (std::vector<FactoryPreset> v)
+{
+    const auto& cats = presetCategories();
+    auto rank = [&cats] (const char* c)
+    {
+        for (size_t i = 0; i < cats.size(); ++i)
+            if (std::string (cats[i]) == c) return (int) i;
+        return (int) cats.size();
+    };
+    std::stable_sort (v.begin(), v.end(), [&rank] (const FactoryPreset& a, const FactoryPreset& b)
+                      { return rank (a.category) < rank (b.category); });
+    return v;
+}
+
 const std::vector<FactoryPreset>& factoryPresets()
 {
-    static const std::vector<FactoryPreset> list
+    // seznam se po vytvoreni seradi podle kategorii (stejne poradi jako v prohlizeci),
+    // aby sipky < > a menu presetu v Logicu sly po sobe
+    static const std::vector<FactoryPreset> list = sortedByCategory (
     {
         // ---------------------------------------------------------------- Univerzální
         { "Výchozí", "Univerzální", {} },
@@ -91,7 +109,7 @@ const std::vector<FactoryPreset>& factoryPresets()
         { "Pad – pomalý filtr", "Synthy", { { "delayOn", 0 }, { "filterOn", 1 }, { "filterType", 0 },
             { "filterFreq", 1500 }, { "filterReso", 30 }, { "lfoSync", 1 }, { "lfoDiv", 8 }, { "lfoDepth", 45 },
             { "lfoShape", 1 }, { "lfoStereo", 60 }, { "filterMix", 100 }, { "chainOrder", 0 }, { "reverbType", 3 },
-            { "size", 130 }, { "decay", 4.0f }, { "reverbMix", 35 } } },
+            { "size", 130 }, { "decay", 4.0f }, { "reverbMix", 35 }, { "lowCut", 260 } } },
 
         // ---------------------------------------------------------------- Kytara & klavír
         { "Kytara – pokoj", "Kytara", { { "reverbType", 1 }, { "delayOn", 0 }, { "preDelay", 10 }, { "size", 55 },
@@ -100,15 +118,15 @@ const std::vector<FactoryPreset>& factoryPresets()
         { "Kytara – spring", "Kytara", { { "reverbType", 4 }, { "delayOn", 0 }, { "preDelay", 0 }, { "size", 80 },
             { "decay", 2.2f }, { "highCut", 5000 }, { "lowCut", 200 }, { "early", 0 }, { "reverbMix", 28 }, { "depth", 35 } } },
         { "Klavír – sál", "Piano & klávesy", { { "reverbType", 3 }, { "delayOn", 0 }, { "preDelay", 20 }, { "size", 120 },
-            { "decay", 2.4f }, { "highCut", 7500 }, { "lowCut", 100 }, { "mod", 20 }, { "early", 30 }, { "reverbMix", 22 },
-            { "depth", 45 }, { "decayEqOn", 1 }, { "dq4Mult", 0.7f } } },
+            { "decay", 2.4f }, { "highCut", 7500 }, { "lowCut", 220 }, { "mod", 20 }, { "early", 30 }, { "reverbMix", 22 },
+            { "depth", 45 }, { "decayEqOn", 1 }, { "dq1Mult", 0.6f }, { "dq4Mult", 0.7f } } },
         { "Klavír – komorní", "Piano & klávesy", { { "reverbType", 2 }, { "delayOn", 0 }, { "preDelay", 10 }, { "size", 75 },
-            { "decay", 1.3f }, { "highCut", 9000 }, { "lowCut", 120 }, { "early", 40 }, { "reverbMix", 18 }, { "depth", 35 } } },
+            { "decay", 1.3f }, { "highCut", 9000 }, { "lowCut", 220 }, { "early", 40 }, { "reverbMix", 18 }, { "depth", 35 } } },
 
         // ---------------------------------------------------------------- Kreativní
         { "Wobble 1/4", "Kreativní", { { "delayOn", 0 }, { "filterOn", 1 }, { "filterType", 0 }, { "filterFreq", 700 },
             { "filterReso", 65 }, { "lfoSync", 1 }, { "lfoDiv", 5 }, { "lfoDepth", 70 }, { "lfoShape", 0 },
-            { "filterMix", 100 }, { "chainOrder", 4 }, { "reverbType", 0 }, { "early", 0 }, { "reverbMix", 15 } } },
+            { "filterMix", 100 }, { "chainOrder", 4 }, { "reverbType", 0 }, { "early", 0 }, { "reverbMix", 15 }, { "lowCut", 300 } } },
         { "Filtrovaný delay", "Kreativní", { { "delaySync", 1 }, { "delayDiv", 7 }, { "delayFeedback", 55 },
             { "delayMix", 35 }, { "pingPong", 1 }, { "filterOn", 1 }, { "filterType", 1 }, { "filterFreq", 1200 },
             { "filterReso", 50 }, { "lfoSync", 1 }, { "lfoDiv", 7 }, { "lfoDepth", 55 }, { "lfoShape", 2 },
@@ -119,14 +137,14 @@ const std::vector<FactoryPreset>& factoryPresets()
             { "delayFeedback", 30 }, { "delayMix", 25 }, { "reverbType", 2 }, { "reverbMix", 25 } } },
         { "Rozmazaný prostor", "Kreativní", { { "reverbType", 3 }, { "delayOn", 0 }, { "preDelay", 0 }, { "size", 150 },
             { "decay", 12.0f }, { "highCut", 4500 }, { "lowCut", 250 }, { "mod", 100 }, { "early", 0 }, { "reverbMix", 60 },
-            { "depth", 85 }, { "decayEqOn", 1 }, { "dq1Mult", 0.6f }, { "dq2Mult", 1.3f } } },
+            { "depth", 85 }, { "decayEqOn", 1 }, { "dq1Mult", 0.6f }, { "dq2Mult", 1.3f }, { "width", 85 }, { "outGain", -4 } } },
 
         // ---------------------------------------------------------------- Piano & klávesy (v0.4)
         { "Piano – intimní pokoj", "Piano & klávesy", { { "reverbType", 1 }, { "delayOn", 0 }, { "preDelay", 6 }, { "size", 45 },
             { "decay", 0.7f }, { "highCut", 9000 }, { "lowCut", 120 }, { "early", 45 }, { "reverbMix", 18 }, { "depth", 25 } } },
         { "Piano – koncertní sál", "Piano & klávesy", { { "reverbType", 3 }, { "delayOn", 0 }, { "preDelay", 24 }, { "size", 135 },
-            { "decay", 2.8f }, { "highCut", 7500 }, { "lowCut", 90 }, { "mod", 20 }, { "early", 35 }, { "reverbMix", 26 },
-            { "depth", 50 }, { "decayEqOn", 1 }, { "dq1Mult", 0.75f }, { "dq4Mult", 0.7f } } },
+            { "decay", 2.8f }, { "highCut", 7500 }, { "lowCut", 200 }, { "mod", 20 }, { "early", 35 }, { "reverbMix", 26 },
+            { "depth", 50 }, { "decayEqOn", 1 }, { "dq1Mult", 0.6f }, { "dq4Mult", 0.7f } } },
         { "Piano – balada (plate)", "Piano & klávesy", { { "reverbType", 0 }, { "preDelay", 18 }, { "size", 95 }, { "decay", 2.2f },
             { "highCut", 8000 }, { "lowCut", 150 }, { "mod", 25 }, { "early", 0 }, { "reverbMix", 24 }, { "delaySync", 1 },
             { "delayDiv", 10 }, { "delayFeedback", 20 }, { "delayTone", 4000 }, { "delayMix", 8 }, { "duckAmount", 40 } } },
@@ -141,13 +159,13 @@ const std::vector<FactoryPreset>& factoryPresets()
             { "depth", 65 }, { "delaySync", 1 }, { "delayDiv", 10 }, { "delayFeedback", 35 }, { "delayMix", 15 }, { "duckAmount", 50 } } },
         { "Piano – nekonečná plocha (zkus FREEZE)", "Piano & klávesy", { { "reverbType", 3 }, { "delayOn", 0 }, { "size", 140 },
             { "decay", 12.0f }, { "shimmer", 20 }, { "mod", 60 }, { "highCut", 6000 }, { "lowCut", 200 }, { "early", 10 },
-            { "reverbMix", 55 }, { "depth", 70 } } },
+            { "reverbMix", 55 }, { "depth", 70 }, { "outGain", -3 } } },
         { "Rhodes – chorus + plate", "Piano & klávesy", { { "chorusOn", 1 }, { "chorusRate", 0.8f }, { "chorusDepth", 50 },
             { "chorusMix", 40 }, { "chainOrder", 72 }, { "reverbType", 0 }, { "size", 80 }, { "decay", 1.6f }, { "early", 0 },
             { "reverbMix", 18 }, { "delaySync", 1 }, { "delayDiv", 7 }, { "delayFeedback", 18 }, { "delayMix", 10 } } },
         { "Varhany – kostel", "Piano & klávesy", { { "reverbType", 3 }, { "delayOn", 0 }, { "preDelay", 30 }, { "size", 150 },
-            { "decay", 5.0f }, { "highCut", 6000 }, { "lowCut", 100 }, { "early", 30 }, { "reverbMix", 35 }, { "depth", 70 },
-            { "decayEqOn", 1 }, { "dq1Mult", 1.3f }, { "dq4Mult", 0.6f } } },
+            { "decay", 5.0f }, { "highCut", 6000 }, { "lowCut", 200 }, { "early", 30 }, { "reverbMix", 35 }, { "depth", 70 },
+            { "decayEqOn", 1 }, { "dq1Mult", 0.9f }, { "dq4Mult", 0.6f } } },
         { "Klávesy – široké stereo", "Piano & klávesy", { { "reverbType", 2 }, { "chorusOn", 1 }, { "chorusDepth", 60 },
             { "chorusMix", 50 }, { "chainOrder", 72 }, { "pingPong", 1 }, { "delaySync", 1 }, { "delayDiv", 8 },
             { "delayFeedback", 25 }, { "delayMix", 12 }, { "reverbMix", 20 } } },
@@ -194,7 +212,7 @@ const std::vector<FactoryPreset>& factoryPresets()
             { "delayFeedback", 30 }, { "delayMix", 20 }, { "duckAmount", 70 }, { "duckRelease", 250 }, { "monoBass", 250 } } },
         { "Vokál – lo-fi rádio", "Vokály", { { "delayOn", 0 }, { "reverbType", 1 }, { "size", 40 }, { "decay", 0.6f },
             { "reverbMix", 15 }, { "lofiOn", 1 }, { "lofiBits", 9 }, { "lofiRate", 11000 }, { "lofiTone", 3500 }, { "lofiMix", 100 },
-            { "eq1On", 1 }, { "eq1Freq", 350 }, { "eq1Slope", 2 } } },
+            { "eq1On", 1 }, { "eq1Freq", 350 }, { "eq1Slope", 2 }, { "outGain", 5 } } },
 
         // ---------------------------------------------------------------- Kreativní (v0.4)
         { "Shimmer zvon", "Kreativní", { { "delayOn", 0 }, { "reverbType", 0 }, { "size", 120 }, { "decay", 6.0f }, { "shimmer", 70 },
@@ -277,6 +295,67 @@ const std::vector<FactoryPreset>& factoryPresets()
             { "delayTone", 4000 }, { "pingPong", 1 }, { "delayMix", 22 }, { "reverbType", 3 }, { "size", 145 }, { "decay", 9.0f },
             { "highCut", 8000 }, { "lowCut", 250 }, { "mod", 55 }, { "shimmer", 20 }, { "reverbMix", 35 }, { "depth", 60 },
             { "chorusOn", 1 }, { "chorusRate", 0.3f }, { "chorusDepth", 35 }, { "chorusMix", 30 }, { "chainOrder", 72 } } },
-    };
+        // ---------------------------------------------------------------- Nove v0.6.2 (vsechny proverene auditem)
+        { "Tight room – do mixu", "Univerzální", { { "reverbType", 1 }, { "delayOn", 0 }, { "preDelay", 4 }, { "size", 45 },
+            { "decay", 0.5f }, { "highCut", 10000 }, { "lowCut", 250 }, { "mod", 10 }, { "early", 45 }, { "width", 90 },
+            { "reverbMix", 16 }, { "depth", 25 } } },
+        { "Air plate", "Univerzální", { { "reverbType", 0 }, { "delayOn", 0 }, { "preDelay", 10 }, { "size", 70 },
+            { "decay", 1.2f }, { "highCut", 14000 }, { "lowCut", 400 }, { "mod", 15 }, { "early", 0 }, { "reverbMix", 14 },
+            { "depth", 25 } } },
+        { "Prism – vokál balada", "Prism", { { "reverbType", 5 }, { "delayOn", 0 }, { "preDelay", 35 }, { "size", 115 },
+            { "decay", 2.8f }, { "highCut", 12000 }, { "lowCut", 280 }, { "mod", 30 }, { "early", 10 }, { "reverbMix", 22 },
+            { "depth", 35 }, { "duckAmount", 40 }, { "duckRelease", 350 } } },
+        { "Prism – trap vokál throw", "Prism", { { "reverbType", 5 }, { "preDelay", 20 }, { "size", 100 }, { "decay", 2.0f },
+            { "highCut", 12000 }, { "lowCut", 300 }, { "mod", 30 }, { "early", 5 }, { "reverbMix", 18 }, { "depth", 30 },
+            { "delayOn", 1 }, { "delaySync", 1 }, { "delayDiv", 8 }, { "delayFeedback", 30 }, { "delayTone", 5000 },
+            { "pingPong", 1 }, { "delayMix", 15 }, { "duckAmount", 60 }, { "duckRelease", 300 } } },
+        { "Vokál – R&B hall", "Vokály", { { "reverbType", 3 }, { "preDelay", 40 }, { "size", 125 }, { "decay", 2.6f },
+            { "highCut", 9000 }, { "lowCut", 300 }, { "mod", 30 }, { "early", 15 }, { "reverbMix", 20 }, { "depth", 35 },
+            { "decayEqOn", 1 }, { "dq1Mult", 0.6f }, { "duckAmount", 35 }, { "duckRelease", 300 },
+            { "delayOn", 1 }, { "delaySync", 1 }, { "delayDiv", 8 }, { "delayFeedback", 25 }, { "delayTone", 4000 },
+            { "delayMix", 10 } } },
+        { "Vokál – pop double", "Vokály", { { "delayOn", 0 }, { "chorusOn", 1 }, { "chorusRate", 0.8f }, { "chorusDepth", 20 },
+            { "chorusMix", 25 }, { "chainOrder", 72 }, { "reverbType", 0 }, { "preDelay", 20 }, { "size", 80 }, { "decay", 1.4f },
+            { "highCut", 10000 }, { "lowCut", 300 }, { "early", 0 }, { "reverbMix", 16 }, { "depth", 30 } } },
+        { "Vokál – telefon", "Vokály", { { "delayOn", 0 }, { "filterOn", 1 }, { "filterType", 1 }, { "filterFreq", 1500 },
+            { "filterReso", 30 }, { "lfoDepth", 0 }, { "filterMix", 100 }, { "chainOrder", 4 }, { "reverbType", 1 },
+            { "size", 40 }, { "decay", 0.5f }, { "lowCut", 400 }, { "reverbMix", 10 }, { "outGain", 4 } } },
+        { "Snare – velký 80s hall", "Bicí", { { "reverbType", 3 }, { "delayOn", 0 }, { "preDelay", 10 }, { "size", 120 },
+            { "decay", 2.0f }, { "highCut", 8000 }, { "lowCut", 400 }, { "mod", 15 }, { "early", 20 }, { "reverbMix", 22 },
+            { "depth", 35 } } },
+        { "Kick – vzduch kolem", "Bicí", { { "reverbType", 1 }, { "delayOn", 0 }, { "preDelay", 0 }, { "size", 40 },
+            { "decay", 0.4f }, { "highCut", 9000 }, { "lowCut", 500 }, { "early", 40 }, { "reverbMix", 8 }, { "depth", 20 },
+            { "monoBass", 300 } } },
+        { "Perkuse – ping-pong 1/16", "Bicí", { { "delaySync", 1 }, { "delayDiv", 2 }, { "delayFeedback", 30 },
+            { "delayTone", 6000 }, { "pingPong", 1 }, { "delayMix", 18 }, { "reverbType", 1 }, { "size", 50 }, { "decay", 0.6f },
+            { "lowCut", 300 }, { "reverbMix", 10 } } },
+        { "Rhodes – vintage spring", "Piano & klávesy", { { "delayOn", 0 }, { "reverbType", 4 }, { "decay", 1.8f },
+            { "lowCut", 250 }, { "highCut", 6000 }, { "reverbMix", 18 }, { "chorusOn", 1 }, { "chorusRate", 0.5f },
+            { "chorusDepth", 25 }, { "chorusMix", 25 }, { "chainOrder", 72 } } },
+        { "Piano – lo-fi kazeta", "Piano & klávesy", { { "delayOn", 0 }, { "reverbType", 2 }, { "size", 70 }, { "decay", 1.2f },
+            { "lowCut", 250 }, { "highCut", 7000 }, { "reverbMix", 20 }, { "lofiOn", 1 }, { "lofiBits", 13 },
+            { "lofiRate", 16000 }, { "lofiTone", 6000 }, { "lofiMix", 35 }, { "chorusOn", 1 }, { "chorusRate", 0.3f },
+            { "chorusDepth", 30 }, { "chorusMix", 25 }, { "outGain", -3 } } },
+        { "Pluck – ozvěna 1/8T", "Synthy", { { "delaySync", 1 }, { "delayDiv", 3 }, { "delayFeedback", 35 }, { "delayTone", 5000 },
+            { "pingPong", 1 }, { "delayMix", 20 }, { "reverbType", 0 }, { "decay", 1.2f }, { "size", 80 }, { "lowCut", 300 },
+            { "reverbMix", 14 } } },
+        { "Lead – dub 1/4.", "Synthy", { { "delaySync", 1 }, { "delayDiv", 10 }, { "delayFeedback", 50 }, { "delayTone", 3000 },
+            { "delayMix", 22 }, { "duckAmount", 50 }, { "duckRelease", 300 }, { "reverbType", 1 }, { "size", 60 },
+            { "decay", 0.8f }, { "lowCut", 300 }, { "reverbMix", 10 } } },
+        { "Kytara – slapback rockabilly", "Kytara", { { "delaySync", 0 }, { "delayTime", 120 }, { "delayFeedback", 10 },
+            { "delayTone", 4000 }, { "delayMix", 25 }, { "reverbType", 4 }, { "decay", 1.5f }, { "lowCut", 250 },
+            { "highCut", 6000 }, { "reverbMix", 15 } } },
+        { "Kytara – shoegaze stěna", "Kytara", { { "delaySync", 1 }, { "delayDiv", 8 }, { "delayFeedback", 40 },
+            { "delayTone", 4000 }, { "pingPong", 1 }, { "delayMix", 15 }, { "reverbType", 3 }, { "size", 145 }, { "decay", 6.0f },
+            { "highCut", 7000 }, { "lowCut", 300 }, { "mod", 70 }, { "shimmer", 10 }, { "reverbMix", 38 }, { "depth", 55 },
+            { "chorusOn", 1 }, { "chorusRate", 0.4f }, { "chorusDepth", 35 }, { "chorusMix", 30 }, { "chainOrder", 72 },
+            { "outGain", -2 } } },
+        { "Filtr – rytmický gate 1/16", "Kreativní", { { "delayOn", 0 }, { "filterOn", 1 }, { "filterType", 0 },
+            { "filterFreq", 800 }, { "filterReso", 40 }, { "lfoSync", 1 }, { "lfoDiv", 1 }, { "lfoDepth", 80 }, { "lfoShape", 3 },
+            { "filterMix", 100 }, { "chainOrder", 4 }, { "reverbType", 0 }, { "decay", 1.2f }, { "lowCut", 300 },
+            { "reverbMix", 15 } } },
+        { "Vokální bus – plate lepidlo", "Mix busy", { { "reverbType", 0 }, { "delayOn", 0 }, { "preDelay", 8 }, { "size", 60 },
+            { "decay", 0.9f }, { "highCut", 10000 }, { "lowCut", 400 }, { "early", 0 }, { "reverbMix", 8 }, { "depth", 20 } } },
+    });
     return list;
 }

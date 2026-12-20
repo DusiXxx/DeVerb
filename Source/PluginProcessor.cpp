@@ -634,6 +634,10 @@ void DusiVerbProcessor::setStateInformation (const void* data, int sizeInBytes)
             auto state = juce::ValueTree::fromXml (*xml);
             currentPreset = juce::jlimit (-1, getNumPrograms() - 1, (int) state.getProperty ("preset", 0));
             presetName = state.getProperty ("presetName", getProgramName (juce::jmax (0, currentPreset))).toString();
+            // poradi presetu se muze mezi verzemi zmenit -> tovarni preset najit podle jmena
+            currentPreset = -1;
+            for (int i = 0; i < getNumPrograms(); ++i)
+                if (getProgramName (i) == presetName) { currentPreset = i; break; }
             eco.store ((bool) state.getProperty ("eco", false));
             apvts.replaceState (state);
         }

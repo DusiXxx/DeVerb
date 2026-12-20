@@ -63,7 +63,7 @@ Pod tím preset (název + kategorie, klik = prohlížeč), **Náhodný**, **Ulo�
   **KOMPRESE** – srovná dozvuk, aby nevyskakoval.
 
 ### Presety
-- 60 továrních v kategoriích Univerzální, Vokály, Bicí, Piano & klávesy, Synthy, Kytara, Kreativní a Mix busy.
+- 96 továrních v kategoriích Univerzální, Prism, Vokály, Bicí, Piano & klávesy, Synthy, Kytara, Kreativní a Mix busy. Šipky < > jdou po sobě v tomto pořadí (stejně jako prohlížeč).
 - Klik na název presetu v hlavičce otevře **prohlížeč**: kategorie, hledání a **hvězdička** pro oblíbené.
 - **Uložit…** uloží tvůj preset do `Hudba / DusiX DeVerb / Presety`. Soubor `.dvpreset` můžeš poslat kamarádovi, stačí ho dát do stejné složky (tlačítko **Otevřít složku** v prohlížeči).
 - **A/B** – dvě nastavení, mezi kterými přepínáš. **A→B** zkopíruje aktuální nastavení do druhého slotu.
